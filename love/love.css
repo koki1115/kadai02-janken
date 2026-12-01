@@ -75,7 +75,6 @@ body {
 .seg { display: flex; background: var(--bg); border-radius: 999px; padding: 3px; }
 .seg button { font-size: 14px; padding: 4px 12px; border-radius: 999px; color: var(--sub); font-weight: 700; }
 .seg button.is-on { background: var(--white); color: var(--brand); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-.mode-desc { font-size: 14px; color: var(--sub); padding: 0 18px; }
 
 .deck { flex: 1; padding: 10px 16px 0; min-height: 0; }
 .profile {
@@ -172,33 +171,32 @@ body {
 .typing .dots span:nth-child(3) { animation-delay: 0.3s; }
 @keyframes dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
 .note { align-self: center; font-size: 14px; color: var(--sub); text-align: center; }
+.note.unread { background: rgba(255,255,255,0.8); border-radius: 999px; padding: 0 10px; }
 
-/* 心の声・添削（コーチのカード） */
-.coach { align-self: stretch; background: var(--white); border-radius: 14px; padding: 8px 12px; font-size: 14px; border: 1px solid var(--line); }
-.coach summary { cursor: pointer; font-size: 14px; font-weight: 700; list-style: none; }
-.coach summary::-webkit-details-marker { display: none; }
-.coach summary::before { content: "💭 "; }
-.coach.hint summary::before { content: "💡 "; }
-.coach ul { list-style: none; margin-top: 4px; }
-.coach li { display: flex; gap: 6px; }
+/* 相手の心の中（相手の吹き出しの下に、点線の吹き出しで） */
+.thought { margin-left: 36px; max-width: 78%; font-size: 14px; }
+.thought-body { border: 1.5px dashed #d6cfdc; border-radius: 16px; padding: 7px 12px; background: rgba(255,255,255,0.6); color: #4a4652; }
+.thought-who { font-size: 14px; color: var(--sub); margin-right: 6px; }
+.thought-result { font-size: 14px; font-weight: 800; margin-left: 4px; }
+.why { margin-top: 2px; }
+.why summary { cursor: pointer; font-size: 14px; color: var(--sub); list-style: none; display: inline-block; }
+.why summary::-webkit-details-marker { display: none; }
+.why summary::before { content: "なぜ？ ▸ "; }
+.why[open] summary::before { content: "なぜ？ ▾ "; }
+.why-box { background: var(--white); border-radius: 12px; padding: 8px 10px; margin-top: 4px; border: 1px solid var(--line); }
+.why-box ul { list-style: none; }
+.why-box li { display: flex; gap: 6px; }
 .pt { width: 26px; flex-shrink: 0; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--stay); }
 .pt.plus { color: var(--good); }
 .pt.minus { color: var(--bad); }
-.coach .found { color: var(--sub); margin-top: 4px; }
-.coach .lesson { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
-.coach .lesson::before { content: "学び："; font-weight: 800; }
-.coach .tips { margin-top: 6px; padding: 6px 8px; background: #fff4f6; border-radius: 8px; }
-.coach .tips p { font-weight: 800; color: var(--brand); }
-.coach .tips li::before { content: "・"; }
+.why-box .lesson { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.why-box .lesson::before { content: "ポイント："; font-weight: 800; }
 .r-advance { color: var(--good); }
 .r-stay { color: var(--stay); }
 .r-stop { color: var(--bad); text-decoration: underline; }
 
 /* ---- 入力欄 ---- */
 .composer { border-top: 1px solid var(--line); padding: 8px 12px 14px; background: var(--white); }
-.hard-only { display: none; }
-.is-hard .easy-only { display: none; }
-.is-hard .hard-only { display: block; }
 .suggest-head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--sub); margin-bottom: 6px; }
 .chip { font-size: 14px; font-weight: 700; color: var(--brand); border: 1.5px solid var(--brand); border-radius: 999px; padding: 1px 10px; }
 .chip:disabled { opacity: 0.35; cursor: default; }
@@ -234,7 +232,7 @@ kbd { font-family: inherit; font-size: 14px; font-weight: 400; color: var(--sub)
 .rank-box { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 16px; border-radius: 18px; background: var(--bg); }
 .rank { width: 72px; height: 72px; border-radius: 50%; background: var(--grad); color: #fff; font-size: 38px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .rank-label { font-size: 14px; color: var(--sub); }
-.rank-title { font-size: 20px; font-weight: 800; }
+.rank-title { font-size: 16px; font-weight: 800; line-height: 1.5; }
 .rank-score { font-size: 14px; color: var(--sub); }
 .skills { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
 .skill { display: flex; align-items: center; gap: 10px; font-size: 14px; }

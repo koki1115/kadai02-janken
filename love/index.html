@@ -17,13 +17,14 @@
       <h2>遊び方</h2>
       <ul>
         <li>気になる相手に「いいね」。マッチしたらメッセージ開始。</li>
-        <li><b>初心者モード</b>: 4枚の候補から1通を選ぶ（キーボード 1〜4）。</li>
-        <li><b>上級者モード</b>: 自分で文を書いて送る。送るたびに添削が届く。</li>
+        <li>出会う相手は、右上で女性・男性を選べます。</li>
+        <li>4つの候補から送る文を選びます（キーボード 1〜4）。送る前に「心を読む」を使うと、結果の予想が見られます（3回まで）。</li>
+        <li>送ると、相手の返事と<b>心の中</b>が見えます。点数の内訳は「なぜ？」から。</li>
         <li>一通ごとに「前進」「続いた」「止まった」。最初の一通 → 話題づくり → 誘う → 日程を決める と進み、<b>デート確定</b>で勝ち。</li>
         <li>止まると相手の熱量が下がり、0 で既読スルー。12通で約束できなければ自然消滅。</li>
         <li>終わると、あなたのコミュニケーションレベル（観察力・質問力・段取り力・距離感）が出ます。</li>
       </ul>
-      <p class="about-note">登場人物とイラストは架空（AI で生成）です。性格による反応の違いはゲーム用の味付けで、MBTI で人が決まるという意味ではありません。上級者モードの判定は AI ではなく、文の特徴（長さ・質問の数・言葉）を読むルールで行っています。</p>
+      <p class="about-note">登場人物とイラストは架空（AI で生成）です。性格による反応の違いはゲーム用の味付けで、MBTI で人が決まるという意味ではありません。</p>
     </aside>
 
     <div class="phone">
@@ -32,12 +33,11 @@
         <header class="appbar">
           <a class="appbar-back" href="../" aria-label="じゃんけんへ戻る">‹</a>
           <span class="logo">next<b>.</b></span>
-          <div class="seg" role="group" aria-label="モード">
-            <button type="button" data-mode="easy" class="is-on">初心者</button>
-            <button type="button" data-mode="hard">上級者</button>
+          <div class="seg" role="group" aria-label="出会う相手">
+            <button type="button" data-gender="f" class="is-on">女性</button>
+            <button type="button" data-gender="m">男性</button>
           </div>
         </header>
-        <p class="mode-desc" id="mode-desc"></p>
         <div class="deck" id="deck"></div>
         <div class="deck-actions">
           <button type="button" class="round skip" id="skip" aria-label="次の人">✕</button>
@@ -68,7 +68,6 @@
             <p class="chatbar-name" id="chat-name"></p>
             <p class="chatbar-status" id="chat-status"></p>
           </div>
-          <span class="mode-badge" id="mode-badge"></span>
         </header>
         <div class="progress">
           <ol class="stages" id="stages"></ol>
@@ -83,25 +82,11 @@
         <div class="messages" id="chat" aria-live="polite"></div>
 
         <footer class="composer" id="composer">
-          <!-- 初心者: 候補から選ぶ -->
-          <div class="easy-only">
-            <div class="suggest-head">
-              <span>送る文を選ぶ</span>
-              <button type="button" class="chip" id="peek">心を読む（あと3回）</button>
-            </div>
-            <div class="hand" id="hand"></div>
+          <div class="suggest-head">
+            <span>送る文を選ぶ</span>
+            <button type="button" class="chip" id="peek">心を読む（あと3回）</button>
           </div>
-          <!-- 上級者: 自由に書く -->
-          <div class="hard-only">
-            <div class="suggest-head">
-              <span>自分の言葉で送る</span>
-              <button type="button" class="chip" id="hint">ヒント（あと3回）</button>
-            </div>
-            <form class="input-row" id="form">
-              <textarea id="input" rows="2" placeholder="メッセージを入力（⌘+Enter で送信）" maxlength="300"></textarea>
-              <button type="submit" class="send" id="send-btn" aria-label="送信">➤</button>
-            </form>
-          </div>
+          <div class="hand" id="hand"></div>
         </footer>
 
         <!-- 終わり: コミュニケーションレベル -->
@@ -131,7 +116,6 @@
 
   <script src="data.js"></script>
   <script src="engine.js"></script>
-  <script src="analyze.js"></script>
   <script src="level.js"></script>
   <script src="main.js"></script>
 </body>

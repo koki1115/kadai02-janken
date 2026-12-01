@@ -1,41 +1,40 @@
 // =============================================================
 // main.js — 恋愛シミュの画面を動かすファイル
-// 初心者: カードを選ぶ → engine.js で判定
-// 上級者: 自分で書く → analyze.js で近いカードに直す → engine.js で判定 → 添削
+// 送る文を選ぶ → engine.js で判定 → 相手の返事と心の中を出す
 // 終わったら level.js でコミュニケーションレベルを出す
 // =============================================================
 
 const game = {
-  mode: "easy",    // "easy"=初心者（選ぶ） / "hard"=上級者（自由に書く）
-  deckIndex: 0,    // さがす画面で今見ている相手
+  gender: "f",     // 出会う相手 "f"=女性 / "m"=男性
+  deckIndex: 0,    // さがす画面で今見ている相手（絞り込んだ中の番号）
   partner: null,
   stage: 0,        // 今の段階（STAGES の番号）
   heat: 50,        // 相手の熱量（0で既読スルー）。じゃんけんのバトルの体力にあたる
   turn: 0,
   mood: "normal",  // 相手のその日の様子
-  hand: [],        // 初心者モードで配られているカード
-  log: [],         // [{ cardId, result, score, text }]
-  peeks: 3,        // 「心を読む」「ヒント」の残り回数
+  hand: [],        // 配られているカード
+  log: [],         // [{ cardId, result, score }]
+  peeks: 3,        // 「心を読む」の残り回数
   peeking: false,
-  clock: 21 * 60,  // トークの時刻（分）。21:00 から始める
-  lastReplyLength: 0,
+  clock: 20 * 60 + 30, // トークの時刻（分）。20:30 から始める
   busy: false,
   over: false,
 };
 
 const $ = (id) => document.getElementById(id);
 
-const MODE_TEXT = {
-  easy: "初心者モード: 4つの候補から送る文を選びます",
-  hard: "上級者モード: 自分の言葉で書いて送ります。送るたびに添削が届きます",
-};
+// 選んだ性別の相手だけにする
+function deck() {
+  return PARTNERS.filter((p) => p.gender === game.gender);
+}
 
 // -------------------------------------------------------------
 // さがす画面（プロフィールのカード）
 // -------------------------------------------------------------
 function renderDeck() {
-  const p = PARTNERS[game.deckIndex];
-  const bars = PARTNERS.map((_, i) => `<span class="${i === game.deckIndex ? "is-on" : ""}"></span>`).join("");
+  const list = deck();
+  const p = list[game.deckIndex];
+  const bars = list.map((_, i) => `<span class="${i === game.deckIndex ? "is-on" : ""}"></span>`).join("");
   $("deck").innerHTML = `
     <article class="profile" style="background:${p.color}">
       <div class="profile-count">${bars}</div>
@@ -47,16 +46,15 @@ function renderDeck() {
         <div class="chips"><span class="mbti">${p.type}</span>${p.tags.map((t) => `<span>${t}</span>`).join("")}</div>
       </div>
     </article>`;
-  $("mode-desc").textContent = MODE_TEXT[game.mode];
 }
 
 function nextProfile() {
-  game.deckIndex = (game.deckIndex + 1) % PARTNERS.length;
+  game.deckIndex = (game.deckIndex + 1) % deck().length;
   renderDeck();
 }
 
 function like() {
-  const p = PARTNERS[game.deckIndex];
+  const p = deck()[game.deckIndex];
   $("match-photo").src = p.photo;
   $("match-sub").textContent = `${p.name}さんもあなたに「いいね」しています`;
   $("match").hidden = false;
@@ -68,20 +66,17 @@ function like() {
 function start(partner) {
   Object.assign(game, {
     partner, stage: 0, heat: 50, turn: 0, mood: "normal", log: [],
-    peeks: 3, peeking: false, clock: 21 * 60, lastReplyLength: 0, busy: false, over: false,
+    peeks: 3, peeking: false, clock: 20 * 60 + 30, busy: false, over: false,
   });
   $("match").hidden = true;
   $("discover").hidden = true;
   $("talk").hidden = false;
   $("end").hidden = true;
   $("composer").hidden = false;
-  $("talk").classList.toggle("is-hard", game.mode === "hard");
   $("chat-avatar").src = partner.photo;
   $("chat-name").innerHTML = `${partner.name}<span class="mbti-s">${partner.type}</span>`;
-  $("mode-badge").textContent = game.mode === "hard" ? "上級者" : "初心者";
   $("chat").innerHTML = `<p class="day">今日</p>`;
   addNote(`${partner.name}さんとマッチしました。最初の一通を送りましょう。`);
-  $("input").value = "";
   nextTurn();
 }
 
@@ -89,48 +84,53 @@ function nextTurn() {
   game.hand = dealHand(game.stage);
   game.peeking = false;
   render();
-  if (game.mode === "hard") $("input").focus();
 }
 
 // -------------------------------------------------------------
-// 1通送る（初心者・上級者で共通）
-// card: 判定に使うカード / analysis: 上級者のときだけ、文を読んだ結果
+// 1通送る
 // -------------------------------------------------------------
-async function send(card, analysis = null) {
+async function send(card) {
   if (game.busy || game.over) return;
   game.busy = true;
   $("talk").classList.add("is-sending");
 
   const p = game.partner;
-  const text = card.text(p);
   const { score, parts } = evaluate(card, p, game);
   const result = judgeMessage(score);
   const stageBefore = game.stage;
 
   game.clock += 1;
-  addBubble("me", text);
-  addTyping();
-  await wait(result === "stop" ? 1200 : 800);
+  addBubble("me", card.text(p));
+
+  // 返事までの時間は、熱量が高いほど短い
+  const waitMinutes = game.heat >= 70 ? 2 : game.heat >= 40 ? 8 : 25;
+  if (result !== "stop") addTyping();
+  await wait(result === "stop" ? 1000 : 800);
   removeTyping();
 
   // 結果を状態に反映する
   game.turn++;
-  game.log.push({ cardId: card.id, result, score, text });
+  game.log.push({ cardId: card.id, result, score });
   game.heat = Math.max(0, Math.min(100, game.heat + RESULT[result].heat));
   if (result === "advance") game.stage++;
-
-  // 返事。熱量が高いほど早く返ってくる（時刻が進む）
   game.mood = rollMood();
-  game.clock += game.heat >= 70 ? 2 : game.heat >= 40 ? 35 : 180;
   markRead();
-  const reply = replyText(card, result, stageBefore)
-    + (result === "stop" || game.stage >= 4 ? "" : MOODS[game.mood].line);
-  game.lastReplyLength = reply.length;
-  addBubble("them", reply);
 
-  // 心の声（と、上級者なら添削）
-  const tips = analysis ? adviceFor(text, analysis, p, game, stageBefore, result) : [];
-  addCoach(card, result, score, parts, analysis, tips);
+  if (result === "stop") {
+    // 止まったときは、既読のまましばらく返事が来ない
+    game.clock += 90;
+    addNote(`既読のまま、返事が来ない…（${timeText()}）`, "unread");
+  } else {
+    game.clock += waitMinutes;
+  }
+  const reply = replyText(card, result, stageBefore);
+  if (reply) addBubble("them", reply);
+  addThought(card, result, score, parts);
+
+  // その日の様子は、別の吹き出しでぽろっと出る（読めると次の一通で有利）
+  if (game.stage < 4 && result !== "stop" && MOOD_LINES[game.mood]) {
+    addBubble("them", MOOD_LINES[game.mood]);
+  }
 
   // 勝ち負け
   if (game.stage >= 4) finish("win");
@@ -153,7 +153,7 @@ function replyText(card, result, stageBefore) {
     return lines.advance[REPLY_KEY[card.id] || "hook"];
   }
   const list = lines[result];
-  return list[game.turn % list.length];
+  return list[game.turn % list.length]; // null なら返事なし
 }
 
 // -------------------------------------------------------------
@@ -180,8 +180,9 @@ function markRead() {
   if (reads.length) reads[reads.length - 1].textContent = "既読";
 }
 
-function addNote(text) {
-  $("chat").insertAdjacentHTML("beforeend", `<p class="note">${escapeHtml(text)}</p>`);
+function addNote(text, extraClass = "") {
+  $("chat").insertAdjacentHTML("beforeend", `<p class="note ${extraClass}">${escapeHtml(text)}</p>`);
+  scrollChat();
 }
 
 function addTyping() {
@@ -195,43 +196,24 @@ function removeTyping() {
   if (t) t.remove();
 }
 
-// 相手の心の声: 点数の内訳をそのまま見せる（発表のフィードバック「思考を読めると面白い」）
-function addCoach(card, result, score, parts, analysis, tips) {
+// 相手の心の中。点数の内訳は「なぜ？」を開いたときだけ出す
+// （発表のフィードバック「相手の思考を読めると面白い」から）
+function addThought(card, result, score, parts) {
   const rows = parts
-    .filter((x) => x.value !== 0 || x.reason.includes("段階"))
-    .map((x) => `<li><span class="pt ${x.value > 0 ? "plus" : x.value < 0 ? "minus" : ""}">${x.value > 0 ? "+" : ""}${x.value}</span>${escapeHtml(x.reason)}</li>`)
+    .filter((x) => x.value !== 0 || x.why.includes("段階"))
+    .map((x) => `<li><span class="pt ${x.value > 0 ? "plus" : x.value < 0 ? "minus" : ""}">${x.value > 0 ? "+" : ""}${x.value}</span>${escapeHtml(x.why)}</li>`)
     .join("");
-  const found = analysis
-    ? `<p class="found">読み取ったこと: ${analysis.found.map(escapeHtml).join("／")}。「${escapeHtml(analysis.matchedLabel)}」に近い一通として判定</p>`
-    : "";
-  const tipsHtml = tips.length
-    ? `<div class="tips"><p>添削</p><ul>${tips.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>`
-    : "";
   $("chat").insertAdjacentHTML("beforeend", `
-    <details class="coach" ${game.mode === "hard" || result !== "advance" ? "open" : ""}>
-      <summary>${game.partner.name}さんの心の声 → <span class="r-${result}">${RESULT[result].label}</span>（${score}点）</summary>
-      ${found}
-      <ul>${rows}</ul>
-      <p class="lesson">${escapeHtml(card.lesson)}</p>
-      ${tipsHtml}
-    </details>`);
-  scrollChat();
-}
-
-// 上級者のヒント: 今の相手・段階でいちばん点が高いカードを教える
-function addHint() {
-  const p = game.partner;
-  const best = CARDS
-    .filter((c) => c.base[game.stage] >= 2)
-    .map((c) => ({ c, s: evaluate(c, p, game).score }))
-    .sort((a, b) => b.s - a.s)[0].c;
-  $("chat").insertAdjacentHTML("beforeend", `
-    <details class="coach hint" open>
-      <summary>ヒント（${STAGES[game.stage]}）</summary>
-      <p>${escapeHtml(p.name)}さん（${p.type}）には、いまは「${escapeHtml(best.label)}」が効きそう。</p>
-      <p class="found">例: ${escapeHtml(best.text(p))}</p>
-      <p class="lesson">${escapeHtml(best.lesson)}</p>
-    </details>`);
+    <div class="thought">
+      <p class="thought-body"><span class="thought-who">${game.partner.name}の心の中</span>${escapeHtml(innerVoice(card, result, parts))}</p>
+      <details class="why">
+        <summary><span class="r-${result}">${RESULT[result].label}</span>（${score}点）</summary>
+        <div class="why-box">
+          <ul>${rows}</ul>
+          <p class="lesson">${escapeHtml(card.lesson)}</p>
+        </div>
+      </details>
+    </div>`);
   scrollChat();
 }
 
@@ -254,8 +236,6 @@ function render() {
   $("turn").textContent = `${game.turn}/${MAX_TURNS}通`;
   $("peek").textContent = `心を読む（あと${game.peeks}回）`;
   $("peek").disabled = game.peeks === 0 || game.peeking;
-  $("hint").textContent = `ヒント（あと${game.peeks}回）`;
-  $("hint").disabled = game.peeks === 0 || game.peeking;
 
   $("hand").innerHTML = game.hand.map((c, i) => {
     let forecast = "";
@@ -283,8 +263,8 @@ function finish(kind) {
   game.over = true;
   render();
   const titles = {
-    win: ["デート確定！", `${game.turn}通で約束までたどり着きました。`],
-    block: ["既読スルー…", "熱量が0になり、返信が来なくなりました。"],
+    win: ["デート確定！", `${game.turn}通で約束できました。`],
+    block: ["既読スルー…", "熱量が0になり、返事が来なくなりました。"],
     fade: ["自然消滅…", `${MAX_TURNS}通やりとりしても、約束まで進みませんでした。`],
   };
   const [title, sub] = titles[kind];
@@ -295,28 +275,24 @@ function finish(kind) {
   $("end-sub").textContent = sub;
   $("rank").textContent = level.rank;
   $("rank-title").textContent = level.title;
-  $("rank-score").textContent =
-    `${level.score}点・前進率 ${Math.round(level.advanceRate * 100)}%・${game.mode === "hard" ? "上級者モード" : "初心者モード"}`;
+  $("rank-score").textContent = `${level.score}点・前進した一通 ${Math.round(level.advanceRate * 100)}%`;
   $("skills").innerHTML = Object.entries(level.skills).map(([name, v]) => `
     <div class="skill"><span class="skill-name">${name}</span>
     <span class="skill-track"><span class="skill-fill" style="width:${v}%"></span></span>
     <span class="skill-num">${v}</span></div>`).join("");
-  $("tip").textContent = `伸ばすなら「${level.weakest}」: ${level.tip}`;
+  $("tip").textContent = `次に伸ばすなら「${level.weakest}」。${level.tip}`;
 
-  // 振り返り（同じカードの学びは1回だけ）
+  // 振り返り（同じカードのポイントは1回だけ）
   const seen = new Set();
   $("review").innerHTML = game.log.map((r) => {
     const card = CARDS.find((c) => c.id === r.cardId);
     const lesson = seen.has(card.id) ? "" : `<p>${escapeHtml(card.lesson)}</p>`;
     seen.add(card.id);
-    const label = game.mode === "hard"
-      ? `「${escapeHtml(r.text.slice(0, 24))}${r.text.length > 24 ? "…" : ""}」`
-      : `「${card.label}」`;
-    return `<li><span class="r-${r.result}">${RESULT[r.result].label}</span> ${label}${lesson}</li>`;
+    return `<li><span class="r-${r.result}">${RESULT[r.result].label}</span> ${card.label}${lesson}</li>`;
   }).join("");
 
   $("composer").hidden = true;
-  setTimeout(() => { $("end").hidden = false; $("end").scrollTop = 0; }, 900);
+  setTimeout(() => { $("end").hidden = false; $("end").scrollTop = 0; }, 1200);
 }
 
 // -------------------------------------------------------------
@@ -327,7 +303,6 @@ function wait(ms) {
 }
 
 // 文面を HTML として解釈させない（< や & をそのまま文字として出す）
-// 上級者モードでは利用者が自由に書くので、これがないと危ない
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
@@ -339,13 +314,14 @@ document.querySelectorAll(".seg button").forEach((button) => {
   button.addEventListener("click", () => {
     document.querySelectorAll(".seg button").forEach((b) => b.classList.remove("is-on"));
     button.classList.add("is-on");
-    game.mode = button.dataset.mode;
+    game.gender = button.dataset.gender;
+    game.deckIndex = 0;
     renderDeck();
   });
 });
 $("skip").addEventListener("click", nextProfile);
 $("like").addEventListener("click", like);
-$("go-chat").addEventListener("click", () => start(PARTNERS[game.deckIndex]));
+$("go-chat").addEventListener("click", () => start(deck()[game.deckIndex]));
 
 $("peek").addEventListener("click", () => {
   if (game.peeks === 0 || game.peeking) return;
@@ -353,30 +329,10 @@ $("peek").addEventListener("click", () => {
   game.peeking = true;
   render();
 });
-$("hint").addEventListener("click", () => {
-  if (game.peeks === 0 || game.peeking) return;
-  game.peeks--;
-  game.peeking = true;
-  addHint();
-  render();
-});
 
-// 上級者: 書いた文を送る
-$("form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const text = $("input").value.trim();
-  if (!text || game.busy || game.over) return;
-  $("input").value = "";
-  const analysis = analyzeText(text, game.partner, game);
-  send(analysis.card, analysis);
-});
-$("input").addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) $("form").requestSubmit();
-});
-
-// 初心者: キーボードの 1〜4 でカードを送れる
+// キーボードの 1〜4 でカードを送れる
 document.addEventListener("keydown", (event) => {
-  if ($("talk").hidden || game.over || game.mode !== "easy") return;
+  if ($("talk").hidden || game.over) return;
   const index = ["1", "2", "3", "4"].indexOf(event.key);
   if (index !== -1 && game.hand[index]) send(game.hand[index]);
 });
