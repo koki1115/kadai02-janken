@@ -10,6 +10,7 @@
 <body>
   <header class="header">
     <h1 class="title">クセ読みじゃんけん</h1>
+    <p class="crosslink"><a href="love/">恋愛シミュレーション版はこちら →</a></p>
     <p class="lead">人はでたらめに出しているつもりでも、手にクセが出ます。<br>このCPUは、あなたの出し方を覚えて読んできます。</p>
   </header>
 
@@ -24,6 +25,10 @@
         <span class="mode-name">でたらめモード</span>
         <span class="mode-desc">毎回ランダムに出す</span>
       </button>
+      <button class="mode-btn" data-mode="battle" type="button">
+        <span class="mode-name">バトルモード</span>
+        <span class="mode-desc">体力の削り合い。ときどき考えが漏れる</span>
+      </button>
     </section>
 
     <!-- 対戦の場 -->
@@ -31,6 +36,7 @@
       <div class="side">
         <p class="side-label">あなた</p>
         <div class="hand" id="player-hand">?</div>
+        <div class="hp" aria-label="あなたの体力"><span class="hp-track"><span class="hp-fill" id="hp-player"></span></span><span class="hp-num" id="hp-player-num">100</span></div>
       </div>
       <div class="center">
         <p class="call" id="call">手を選んでください</p>
@@ -40,14 +46,24 @@
       <div class="side">
         <p class="side-label">CPU</p>
         <div class="hand is-empty" id="cpu-hand">?</div>
+        <div class="hp" aria-label="CPUの体力"><span class="hp-track"><span class="hp-fill" id="hp-cpu"></span></span><span class="hp-num" id="hp-cpu-num">100</span></div>
       </div>
+    </section>
+
+    <!-- CPUの頭の中: 次の勝負で CPU が何を考えているか（出す前に見える） -->
+    <section class="mind" id="mind" aria-live="polite">
+      <div class="mind-head">
+        <h2 class="mind-title">CPUの頭の中（次の勝負）</h2>
+        <label class="mind-switch"><input type="checkbox" id="mind-toggle" checked> 見る</label>
+      </div>
+      <div id="mind-body"></div>
     </section>
 
     <!-- 手のボタン。キーボードの 1・2・3 でも出せる -->
     <section class="choices" aria-label="手を選ぶ">
-      <button class="choice" data-hand="0" type="button"><span class="choice-icon">✊</span>グー<kbd>1</kbd></button>
-      <button class="choice" data-hand="1" type="button"><span class="choice-icon">✌️</span>チョキ<kbd>2</kbd></button>
-      <button class="choice" data-hand="2" type="button"><span class="choice-icon">✋</span>パー<kbd>3</kbd></button>
+      <button class="choice" data-hand="0" type="button"><span class="choice-icon">✊</span>グー<span class="power">威力30</span><kbd>1</kbd></button>
+      <button class="choice" data-hand="1" type="button"><span class="choice-icon">✌️</span>チョキ<span class="power">威力20</span><kbd>2</kbd></button>
+      <button class="choice" data-hand="2" type="button"><span class="choice-icon">✋</span>パー<span class="power">威力15</span><kbd>3</kbd></button>
     </section>
 
     <!-- 成績 -->

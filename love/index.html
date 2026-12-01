@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>次の一通 — 恋愛シミュレーション</title>
+  <meta name="description" content="マッチングアプリのやりとりを、相手の性格と投げかけ方で判定する恋愛シミュレーション">
+  <link rel="stylesheet" href="love.css">
+</head>
+<body>
+  <header class="header">
+    <p class="back"><a href="../">← クセ読みじゃんけんへ</a></p>
+    <h1 class="title">次の一通</h1>
+    <p class="lead">マッチングアプリの恋愛シミュレーション。<br>相手の性格（MBTI）と、こちらの投げかけ方で、反応が変わります。</p>
+  </header>
+
+  <main class="main">
+    <!-- 相手を選ぶ -->
+    <section id="select">
+      <h2 class="h2">誰とやりとりしますか？</h2>
+      <div class="partners" id="partners"></div>
+      <div class="howto">
+        <h3>遊び方</h3>
+        <ul>
+          <li>毎回4枚のカード（送る文面）から1枚を選んで送ります。キーボードの 1〜4 でも送れます。</li>
+          <li>結果は「前進」「続いた」「止まった」の3つ。前進するたびに、最初の一通 → 話題づくり → 誘う → 日程を決める と進み、<b>デート確定</b>で勝ち。</li>
+          <li>止まると相手の気持ち（熱量）が大きく下がり、0 になると既読スルーで負け。12通で約束できなければ自然消滅。</li>
+          <li>送ったあとに、相手の<b>心の声</b>（なぜそうなったかの内訳）が見えます。送る前に見たいときは「心を読む」（3回まで）。</li>
+          <li>返信の速さや一言に、相手のその日の様子がにじみます。読んで選ぶと有利です。</li>
+        </ul>
+        <p class="note-small">登場人物は架空です。性格による反応の違いはゲーム用の味付けで、MBTI で人が決まるという意味ではありません。</p>
+      </div>
+    </section>
+
+    <!-- ゲーム -->
+    <section id="game" hidden>
+      <div class="status">
+        <p class="who" id="who"></p>
+        <ol class="stages" id="stages"></ol>
+        <div class="meters">
+          <div class="heat">
+            <span class="meter-label">相手の熱量</span>
+            <span class="heat-track"><span class="heat-fill" id="heat-fill"></span></span>
+            <span class="heat-num" id="heat-num">50</span>
+          </div>
+          <p class="meter-text"><span class="meter-label">返信の様子</span> <span id="signal"></span></p>
+          <p class="meter-text"><span class="meter-label">送った数</span> <span id="turn"></span></p>
+        </div>
+      </div>
+
+      <div class="chat" id="chat" aria-live="polite"></div>
+
+      <div class="hand-head" id="hand-head">
+        <h2 class="h2">次の一通を選ぶ</h2>
+        <button class="peek" id="peek" type="button">心を読む（あと3回）</button>
+      </div>
+      <div class="hand" id="hand"></div>
+
+      <section class="end" id="end" hidden>
+        <h2 class="end-title" id="end-title"></h2>
+        <p class="end-sub" id="end-sub"></p>
+        <h3>振り返り</h3>
+        <ol class="review" id="review"></ol>
+        <div class="end-actions">
+          <button id="again" type="button">同じ相手でもう一度</button>
+          <button id="choose" type="button">相手を選び直す</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>G's PROコース 課題02 ／ 04_城田貢己</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

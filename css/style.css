@@ -31,6 +31,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .header { text-align: center; padding: 48px 20px 24px; }
 .title { font-size: 32px; letter-spacing: 0.08em; }
 .lead { color: var(--sub); margin-top: 8px; font-size: 15px; }
+.crosslink { margin-top: 8px; font-size: 15px; }
+.crosslink a { color: var(--accent); font-weight: 700; }
 
 .main {
   width: 100%;
@@ -42,6 +44,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---- モード ---- */
 .mode { display: flex; gap: 12px; }
+@media (max-width: 600px) { .mode { flex-direction: column; } }
 .mode-btn {
   flex: 1;
   background: transparent;
@@ -77,6 +80,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .call { font-size: 22px; font-weight: 700; min-height: 1.7em; }
 .result { font-size: 28px; font-weight: 700; min-height: 1.5em; }
 .result[data-result="win"] { color: var(--accent); }
+.damage { display: block; font-size: 16px; color: var(--ink); }
 .result[data-result="draw"] { color: var(--sub); }
 .reading { font-size: 14px; color: var(--sub); margin-top: 8px; min-height: 3.4em; }
 
@@ -94,6 +98,34 @@ button { font: inherit; color: inherit; cursor: pointer; }
   from { transform: scaleX(-1) translateY(-8px); }
   to { transform: scaleX(-1) translateY(8px); }
 }
+
+/* ---- 体力（バトルモードだけ） ---- */
+.hp { display: none; align-items: center; gap: 6px; margin-top: 8px; }
+body[data-mode="battle"] .hp { display: flex; }
+.hp-track { flex: 1; height: 10px; background: var(--paper); border-radius: 5px; overflow: hidden; }
+.hp-fill { display: block; height: 100%; width: 100%; background: var(--accent); transition: width 0.4s; }
+.hp-num { font-size: 14px; font-variant-numeric: tabular-nums; width: 28px; text-align: right; }
+.power { display: none; font-size: 14px; font-weight: 400; color: var(--accent); }
+body[data-mode="battle"] .power { display: block; }
+.choice:hover .power { color: var(--paper); }
+.is-over .choice { opacity: 0.4; pointer-events: none; }
+
+/* ---- CPUの頭の中 ---- */
+.mind {
+  margin-top: 16px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  padding: 16px 20px;
+}
+.mind-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.mind-title { font-size: 16px; }
+.mind-switch { font-size: 14px; color: var(--sub); display: flex; align-items: center; gap: 4px; cursor: pointer; }
+body:not([data-mode="read"]) .mind-switch { display: none; }
+.mind-label { font-size: 14px; color: var(--sub); margin-bottom: 6px; }
+.mind-plan { font-size: 15px; margin-top: 8px; }
+.mind-plan.is-hidden { color: var(--sub); }
+.mind-plan strong { color: var(--accent); }
+.mind-hint { display: inline-block; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; border-radius: 4px; padding: 0 8px; }
 
 /* ---- 手のボタン ---- */
 .choices { display: flex; gap: 12px; margin-top: 20px; }

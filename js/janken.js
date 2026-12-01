@@ -48,7 +48,7 @@ function randomHand() {
 // -------------------------------------------------------------
 function predictNext(history) {
   if (history.length === 0) {
-    return { hand: null, reason: "まだ材料がないので、でたらめに出しました" };
+    return { hand: null, counts: null, reason: "まだ材料がないので、でたらめに出します" };
   }
 
   const last = history[history.length - 1];
@@ -72,6 +72,7 @@ function predictNext(history) {
     const situation = `${HANDS[last.player].name}で${resultLabel(last.result)}たあと`;
     return {
       hand,
+      counts,
       reason: `${situation}は、${total}回中${counts[hand]}回「${HANDS[hand].name}」でした`,
     };
   }
@@ -82,14 +83,16 @@ function predictNext(history) {
     const hand = indexOfMax(all);
     return {
       hand,
+      counts: all,
       reason: `全体では「${HANDS[hand].name}」をいちばん多く出しています`,
     };
   }
 
-  return { hand: null, reason: "まだ材料が少ないので、でたらめに出しました" };
+  return { hand: null, counts: null, reason: "まだ材料が少ないので、でたらめに出します" };
 }
 
-// CPU の手を決める。読心モードなら「予想した手に勝つ手」を出す
+// CPU の手を決める。読心・バトルモードなら「予想した手に勝つ手」を出す
+// 返すもの: { hand: CPU が出す手, prediction: 読み（でたらめモードは null） }
 function decideCpuHand(mode, history) {
   if (mode === "random") {
     return { hand: randomHand(), prediction: null };
@@ -98,6 +101,18 @@ function decideCpuHand(mode, history) {
   const hand = prediction.hand === null ? randomHand() : counterOf(prediction.hand);
   return { hand, prediction };
 }
+
+// -------------------------------------------------------------
+// バトルモード（ムシキング風）の決まりごと
+// 勝った手ごとに、相手に与えるダメージが違う。
+// グーは強いが読まれやすい、パーは弱いが安全、という駆け引きを作る。
+// ★ 数字は城田さんが調整してよい所
+// -------------------------------------------------------------
+const BATTLE = {
+  maxHp: 100,
+  damage: [30, 20, 15], // グー・チョキ・パーで勝ったときのダメージ
+  hintRate: 0.35,       // CPU の考えがヒントとして漏れる確率（35%）
+};
 
 // -------------------------------------------------------------
 // クセの集計（画面の「あなたのクセ」に出すもの）
