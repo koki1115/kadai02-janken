@@ -76,6 +76,9 @@ function evaluate(card, partner, game) {
   }
   if (game.heat < 30) add(-1, "そもそも気持ちが冷めかけている");
 
+  // 5. 自由入力のときだけ: 文から読み取った追加の加点・減点（analyze.js が作る）
+  (card.extra || []).forEach((x) => add(x.value, x.reason));
+
   const score = parts.reduce((sum, p) => sum + p.value, 0);
   return { score, parts };
 }

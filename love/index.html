@@ -2,79 +2,137 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>次の一通 — 恋愛シミュレーション</title>
   <meta name="description" content="マッチングアプリのやりとりを、相手の性格と投げかけ方で判定する恋愛シミュレーション">
   <link rel="stylesheet" href="love.css">
 </head>
 <body>
-  <header class="header">
-    <p class="back"><a href="../">← クセ読みじゃんけんへ</a></p>
-    <h1 class="title">次の一通</h1>
-    <p class="lead">マッチングアプリの恋愛シミュレーション。<br>相手の性格（MBTI）と、こちらの投げかけ方で、反応が変わります。</p>
-  </header>
+  <div class="layout">
+    <!-- PC のときだけ横に出す説明 -->
+    <aside class="about">
+      <p class="back"><a href="../">← クセ読みじゃんけんへ</a></p>
+      <h1 class="about-title">次の一通</h1>
+      <p class="about-lead">マッチングアプリの恋愛シミュレーション。相手の性格（MBTI）と、こちらの投げかけ方で、反応が変わります。</p>
+      <h2>遊び方</h2>
+      <ul>
+        <li>気になる相手に「いいね」。マッチしたらメッセージ開始。</li>
+        <li><b>初心者モード</b>: 4枚の候補から1通を選ぶ（キーボード 1〜4）。</li>
+        <li><b>上級者モード</b>: 自分で文を書いて送る。送るたびに添削が届く。</li>
+        <li>一通ごとに「前進」「続いた」「止まった」。最初の一通 → 話題づくり → 誘う → 日程を決める と進み、<b>デート確定</b>で勝ち。</li>
+        <li>止まると相手の熱量が下がり、0 で既読スルー。12通で約束できなければ自然消滅。</li>
+        <li>終わると、あなたのコミュニケーションレベル（観察力・質問力・段取り力・距離感）が出ます。</li>
+      </ul>
+      <p class="about-note">登場人物とイラストは架空（AI で生成）です。性格による反応の違いはゲーム用の味付けで、MBTI で人が決まるという意味ではありません。上級者モードの判定は AI ではなく、文の特徴（長さ・質問の数・言葉）を読むルールで行っています。</p>
+    </aside>
 
-  <main class="main">
-    <!-- 相手を選ぶ -->
-    <section id="select">
-      <h2 class="h2">誰とやりとりしますか？</h2>
-      <div class="partners" id="partners"></div>
-      <div class="howto">
-        <h3>遊び方</h3>
-        <ul>
-          <li>毎回4枚のカード（送る文面）から1枚を選んで送ります。キーボードの 1〜4 でも送れます。</li>
-          <li>結果は「前進」「続いた」「止まった」の3つ。前進するたびに、最初の一通 → 話題づくり → 誘う → 日程を決める と進み、<b>デート確定</b>で勝ち。</li>
-          <li>止まると相手の気持ち（熱量）が大きく下がり、0 になると既読スルーで負け。12通で約束できなければ自然消滅。</li>
-          <li>送ったあとに、相手の<b>心の声</b>（なぜそうなったかの内訳）が見えます。送る前に見たいときは「心を読む」（3回まで）。</li>
-          <li>返信の速さや一言に、相手のその日の様子がにじみます。読んで選ぶと有利です。</li>
-        </ul>
-        <p class="note-small">登場人物は架空です。性格による反応の違いはゲーム用の味付けで、MBTI で人が決まるという意味ではありません。</p>
-      </div>
-    </section>
+    <div class="phone">
+      <!-- ===== さがす ===== -->
+      <section class="screen" id="discover">
+        <header class="appbar">
+          <a class="appbar-back" href="../" aria-label="じゃんけんへ戻る">‹</a>
+          <span class="logo">next<b>.</b></span>
+          <div class="seg" role="group" aria-label="モード">
+            <button type="button" data-mode="easy" class="is-on">初心者</button>
+            <button type="button" data-mode="hard">上級者</button>
+          </div>
+        </header>
+        <p class="mode-desc" id="mode-desc"></p>
+        <div class="deck" id="deck"></div>
+        <div class="deck-actions">
+          <button type="button" class="round skip" id="skip" aria-label="次の人">✕</button>
+          <button type="button" class="round like" id="like" aria-label="いいね">♥</button>
+        </div>
+        <nav class="tabbar" aria-hidden="true">
+          <span class="is-on">さがす</span><span>いいね</span><span>メッセージ</span><span>マイページ</span>
+        </nav>
+      </section>
 
-    <!-- ゲーム -->
-    <section id="game" hidden>
-      <div class="status">
-        <p class="who" id="who"></p>
-        <ol class="stages" id="stages"></ol>
-        <div class="meters">
+      <!-- ===== マッチ ===== -->
+      <section class="match" id="match" hidden>
+        <p class="match-title">マッチングしました！</p>
+        <div class="match-photos">
+          <span class="match-me">あなた</span>
+          <img id="match-photo" alt="">
+        </div>
+        <p class="match-sub" id="match-sub"></p>
+        <button type="button" class="pill" id="go-chat">メッセージを送る</button>
+      </section>
+
+      <!-- ===== トーク ===== -->
+      <section class="screen" id="talk" hidden>
+        <header class="chatbar">
+          <button type="button" class="chatbar-back" id="back" aria-label="さがすに戻る">‹</button>
+          <img class="avatar" id="chat-avatar" alt="">
+          <div class="chatbar-who">
+            <p class="chatbar-name" id="chat-name"></p>
+            <p class="chatbar-status" id="chat-status"></p>
+          </div>
+          <span class="mode-badge" id="mode-badge"></span>
+        </header>
+        <div class="progress">
+          <ol class="stages" id="stages"></ol>
           <div class="heat">
-            <span class="meter-label">相手の熱量</span>
+            <span>熱量</span>
             <span class="heat-track"><span class="heat-fill" id="heat-fill"></span></span>
             <span class="heat-num" id="heat-num">50</span>
+            <span class="turn" id="turn"></span>
           </div>
-          <p class="meter-text"><span class="meter-label">返信の様子</span> <span id="signal"></span></p>
-          <p class="meter-text"><span class="meter-label">送った数</span> <span id="turn"></span></p>
         </div>
-      </div>
 
-      <div class="chat" id="chat" aria-live="polite"></div>
+        <div class="messages" id="chat" aria-live="polite"></div>
 
-      <div class="hand-head" id="hand-head">
-        <h2 class="h2">次の一通を選ぶ</h2>
-        <button class="peek" id="peek" type="button">心を読む（あと3回）</button>
-      </div>
-      <div class="hand" id="hand"></div>
+        <footer class="composer" id="composer">
+          <!-- 初心者: 候補から選ぶ -->
+          <div class="easy-only">
+            <div class="suggest-head">
+              <span>送る文を選ぶ</span>
+              <button type="button" class="chip" id="peek">心を読む（あと3回）</button>
+            </div>
+            <div class="hand" id="hand"></div>
+          </div>
+          <!-- 上級者: 自由に書く -->
+          <div class="hard-only">
+            <div class="suggest-head">
+              <span>自分の言葉で送る</span>
+              <button type="button" class="chip" id="hint">ヒント（あと3回）</button>
+            </div>
+            <form class="input-row" id="form">
+              <textarea id="input" rows="2" placeholder="メッセージを入力（⌘+Enter で送信）" maxlength="300"></textarea>
+              <button type="submit" class="send" id="send-btn" aria-label="送信">➤</button>
+            </form>
+          </div>
+        </footer>
 
-      <section class="end" id="end" hidden>
-        <h2 class="end-title" id="end-title"></h2>
-        <p class="end-sub" id="end-sub"></p>
-        <h3>振り返り</h3>
-        <ol class="review" id="review"></ol>
-        <div class="end-actions">
-          <button id="again" type="button">同じ相手でもう一度</button>
-          <button id="choose" type="button">相手を選び直す</button>
-        </div>
+        <!-- 終わり: コミュニケーションレベル -->
+        <section class="result" id="end" hidden>
+          <p class="result-kind" id="end-title"></p>
+          <p class="result-sub" id="end-sub"></p>
+          <div class="rank-box">
+            <span class="rank" id="rank"></span>
+            <div>
+              <p class="rank-label">あなたのコミュニケーションレベル</p>
+              <p class="rank-title" id="rank-title"></p>
+              <p class="rank-score" id="rank-score"></p>
+            </div>
+          </div>
+          <div class="skills" id="skills"></div>
+          <p class="tip" id="tip"></p>
+          <h3>振り返り</h3>
+          <ol class="review" id="review"></ol>
+          <div class="result-actions">
+            <button type="button" class="pill" id="again">同じ相手でもう一度</button>
+            <button type="button" class="pill ghost" id="choose">相手を選び直す</button>
+          </div>
+        </section>
       </section>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <p>G's PROコース 課題02 ／ 04_城田貢己</p>
-  </footer>
+    </div>
+  </div>
 
   <script src="data.js"></script>
   <script src="engine.js"></script>
+  <script src="analyze.js"></script>
+  <script src="level.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
