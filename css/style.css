@@ -1,0 +1,198 @@
+/* =============================================================
+   見た目のルール
+   - 色は「紙・墨・朱」の3つだけ（勝ち=朱、負け=墨、あいこ=灰）
+   - 文字は14px以上
+   - 横並びは flex、スマホ幅（600px以下）では縦に積む
+   ============================================================= */
+:root {
+  --paper: #f6f3ee;
+  --ink: #1d1d1b;
+  --sub: #6b6862;
+  --line: #d9d4ca;
+  --accent: #d2452c; /* 朱 */
+  --card: #ffffff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.header { text-align: center; padding: 48px 20px 24px; }
+.title { font-size: 32px; letter-spacing: 0.08em; }
+.lead { color: var(--sub); margin-top: 8px; font-size: 15px; }
+
+.main {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px 48px;
+  flex: 1;
+}
+
+/* ---- モード ---- */
+.mode { display: flex; gap: 12px; }
+.mode-btn {
+  flex: 1;
+  background: transparent;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 16px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s;
+}
+.mode-btn:hover { border-color: var(--sub); }
+.mode-btn.is-active { border-color: var(--ink); background: var(--card); }
+.mode-name { font-weight: 700; }
+.mode-desc { font-size: 14px; color: var(--sub); }
+
+/* ---- 対戦の場 ---- */
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 32px 24px;
+  margin-top: 20px;
+  min-height: 240px;
+}
+.side { text-align: center; width: 120px; flex-shrink: 0; }
+.side-label { font-size: 14px; color: var(--sub); }
+.hand { font-size: 72px; line-height: 1.2; }
+.center { flex: 1; text-align: center; }
+.call { font-size: 22px; font-weight: 700; min-height: 1.7em; }
+.result { font-size: 28px; font-weight: 700; min-height: 1.5em; }
+.result[data-result="win"] { color: var(--accent); }
+.result[data-result="draw"] { color: var(--sub); }
+.reading { font-size: 14px; color: var(--sub); margin-top: 8px; min-height: 3.4em; }
+
+/* じゃん・けん・ぽんの間、手を上下にふる */
+.is-shaking { animation: shake 0.22s ease-in-out infinite alternate; }
+@keyframes shake {
+  from { transform: translateY(-8px); }
+  to { transform: translateY(8px); }
+}
+/* CPU 側は左右反転させて、向かい合っているように見せる */
+#cpu-hand { transform: scaleX(-1); }
+#cpu-hand.is-empty { transform: none; }
+#cpu-hand.is-shaking { animation-name: shake-cpu; }
+@keyframes shake-cpu {
+  from { transform: scaleX(-1) translateY(-8px); }
+  to { transform: scaleX(-1) translateY(8px); }
+}
+
+/* ---- 手のボタン ---- */
+.choices { display: flex; gap: 12px; margin-top: 20px; }
+.choice {
+  flex: 1;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 16px 8px 12px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.1s, background 0.2s;
+}
+.choice:hover { background: var(--ink); color: var(--paper); }
+.choice:active { transform: scale(0.96); }
+.choice-icon { font-size: 40px; line-height: 1.2; }
+kbd {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 6px;
+  opacity: 0.6;
+}
+.is-playing .choice { opacity: 0.5; pointer-events: none; }
+
+/* ---- 成績 ---- */
+.score {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.score-item { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.score-item[hidden] { display: none; }
+.score-num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.score-label { font-size: 14px; color: var(--sub); text-align: center; }
+
+/* ---- 履歴（新しい順・色で勝敗） ---- */
+.history {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+.history:empty { display: none; }
+.history-item {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  border: 2px solid var(--line);
+  background: var(--card);
+}
+.history-item[data-result="win"] { border-color: var(--accent); }
+.history-item[data-result="lose"] { border-color: var(--ink); }
+
+/* ---- あなたのクセ ---- */
+.habit { margin-top: 32px; background: var(--card); border-radius: 16px; padding: 24px; }
+.habit-title { font-size: 18px; margin-bottom: 12px; }
+.bar { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.bar-label { width: 90px; flex-shrink: 0; font-size: 15px; }
+.bar-track { flex: 1; height: 12px; background: var(--paper); border-radius: 6px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--ink); transition: width 0.3s; }
+.bar-num { width: 44px; text-align: right; font-size: 15px; font-variant-numeric: tabular-nums; }
+.insights { margin-top: 16px; padding-left: 1.2em; font-size: 15px; }
+.insights li + li { margin-top: 4px; }
+
+.reset {
+  display: block;
+  margin: 28px auto 0;
+  background: transparent;
+  border: none;
+  color: var(--sub);
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.footer { text-align: center; font-size: 14px; color: var(--sub); padding: 24px; }
+
+/* ---- スマホ ---- */
+@media (max-width: 600px) {
+  .header { padding-top: 32px; }
+  .title { font-size: 26px; }
+  .stage { flex-wrap: wrap; padding: 24px 16px; }
+  .side { width: 45%; }
+  .center { order: 3; flex-basis: 100%; }
+  .hand { font-size: 56px; }
+  .score { flex-wrap: wrap; }
+  .score-item { flex-basis: 30%; }
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>クセ読みじゃんけん</title>
+  <meta name="description" content="あなたの出し方のクセを読んでくる CPU と、じゃんけんで勝負するアプリ">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <h1 class="title">クセ読みじゃんけん</h1>
+    <p class="lead">人はでたらめに出しているつもりでも、手にクセが出ます。<br>このCPUは、あなたの出し方を覚えて読んできます。</p>
+  </header>
+
+  <main class="main">
+    <!-- モードの切り替え。押すと成績はリセット -->
+    <section class="mode" aria-label="CPUのモード">
+      <button class="mode-btn is-active" data-mode="read" type="button">
+        <span class="mode-name">読心モード</span>
+        <span class="mode-desc">クセを読んで勝ちにくる</span>
+      </button>
+      <button class="mode-btn" data-mode="random" type="button">
+        <span class="mode-name">でたらめモード</span>
+        <span class="mode-desc">毎回ランダムに出す</span>
+      </button>
+    </section>
+
+    <!-- 対戦の場 -->
+    <section class="stage" aria-live="polite">
+      <div class="side">
+        <p class="side-label">あなた</p>
+        <div class="hand" id="player-hand">?</div>
+      </div>
+      <div class="center">
+        <p class="call" id="call">手を選んでください</p>
+        <p class="result" id="result"></p>
+        <p class="reading" id="reading"></p>
+      </div>
+      <div class="side">
+        <p class="side-label">CPU</p>
+        <div class="hand is-empty" id="cpu-hand">?</div>
+      </div>
+    </section>
+
+    <!-- 手のボタン。キーボードの 1・2・3 でも出せる -->
+    <section class="choices" aria-label="手を選ぶ">
+      <button class="choice" data-hand="0" type="button"><span class="choice-icon">✊</span>グー<kbd>1</kbd></button>
+      <button class="choice" data-hand="1" type="button"><span class="choice-icon">✌️</span>チョキ<kbd>2</kbd></button>
+      <button class="choice" data-hand="2" type="button"><span class="choice-icon">✋</span>パー<kbd>3</kbd></button>
+    </section>
+
+    <!-- 成績 -->
+    <section class="score" aria-label="成績">
+      <div class="score-item"><span class="score-num" id="win">0</span><span class="score-label">勝ち</span></div>
+      <div class="score-item"><span class="score-num" id="lose">0</span><span class="score-label">負け</span></div>
+      <div class="score-item"><span class="score-num" id="draw">0</span><span class="score-label">あいこ</span></div>
+      <div class="score-item"><span class="score-num" id="rate">-</span><span class="score-label">勝率</span></div>
+      <div class="score-item" id="hit-box"><span class="score-num" id="hit">-</span><span class="score-label">CPUの読みの的中</span></div>
+    </section>
+
+    <ol class="history" id="history" aria-label="これまでの勝負（新しい順）"></ol>
+
+    <!-- あなたのクセ -->
+    <section class="habit">
+      <h2 class="habit-title">あなたのクセ</h2>
+      <div class="bars" id="bars"></div>
+      <ul class="insights" id="insights">
+        <li>10回ほど勝負すると、ここにクセが出ます。</li>
+      </ul>
+    </section>
+
+    <button class="reset" id="reset" type="button">はじめからやり直す</button>
+  </main>
+
+  <footer class="footer">
+    <p>G's PROコース 課題02 ／ 04_城田貢己</p>
+  </footer>
+
+  <script src="js/janken.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
